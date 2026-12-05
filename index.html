@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>視覺圖卡製作與 A4 拼版工具｜身心障礙福利機構專用</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 頂部標題列 -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="26" height="26" rx="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+            <line x1="9" y1="9" x2="23" y2="9" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="16" cy="19" r="5" fill="#14B8A6" fill-opacity="0.25" stroke="#0F766E" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">視覺圖卡製作與 A4 拼版工具</h1>
+          <p class="app-subtitle">身心障礙福利機構專用・符合 Easy-to-Read 與 TEACCH 視覺提示原則</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="privacy-badge" title="所有圖片與去背運算皆在您的瀏覽器本機執行，不會傳送至任何遠端伺服器">
+          <svg class="icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/>
+          </svg>
+          100% 本機離線運算・肖像隱私不外流
+        </span>
+        <button type="button" id="jumpToA4Btn" class="header-cart-btn" aria-label="前往 A4 拼版區">
+          <svg class="icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+          </svg>
+          <span>A4 拼版清單</span>
+          <span id="headerCartBadge" class="badge-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要工作區：左(上)預覽畫布 + 右(下)設定面板 -->
+  <main class="workspace no-print">
+    <!-- 左側/上方：圖卡即時預覽區 -->
+    <section class="preview-column" aria-label="圖卡即時預覽">
+      <div class="preview-card-panel">
+        <div class="preview-header">
+          <div class="preview-title-group">
+            <h2>圖卡即時預覽</h2>
+            <span id="resolutionBadge" class="meta-pill">6.5 × 6.5 cm ・ 768 × 768 px (300 DPI)</span>
+          </div>
+          <label class="guide-toggle" title="僅在預覽畫布顯示安全線，不會匯出到圖檔">
+            <input type="checkbox" id="showGuidesCheck">
+            <span>安全輔助線</span>
+          </label>
+        </div>
+
+        <!-- 畫布互動模式工具列 -->
+        <div class="canvas-toolbar" role="toolbar" aria-label="畫布操作工具">
+          <div class="tool-mode-group">
+            <button type="button" class="mode-btn active" data-mode="move" id="modeMoveBtn">
+              <svg class="icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 3a.75.75 0 01.55.24l2.25 2.5a.75.75 0 11-1.1 1.02L10.75 5.7v3.55h3.55l-1.06-.95a.75.75 0 111.02-1.1l2.5 2.25a.75.75 0 010 1.1l-2.5 2.25a.75.75 0 11-1.02-1.1l1.06-.95h-3.55v3.55l.95-1.06a.75.75 0 111.1 1.02l-2.25 2.5a.75.75 0 01-1.1 0l-2.25-2.5a.75.75 0 111.1-1.02l.95 1.06v-3.55H5.7l1.06.95a.75.75 0 11-1.02 1.1l-2.5-2.25a.75.75 0 010-1.1l2.5-2.25a.75.75 0 111.02 1.1L5.7 9.25h3.55V5.7L8.3 6.76a.75.75 0 11-1.1-1.02l2.25-2.5A.75.75 0 0110 3z" clip-rule="evenodd"/>
+              </svg>
+              移動圖片
+            </button>
+            <button type="button" class="mode-btn" data-mode="erase" id="modeEraseBtn" disabled>
+              <svg class="icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M11.61 3.39a2.75 2.75 0 013.89 0l1.11 1.11a2.75 2.75 0 010 3.89l-6.64 6.64a2.75 2.75 0 01-1.94.8H4.75a.75.75 0 01-.53-.22l-1.61-1.61a2.75 2.75 0 010-3.89l9-6.72zm-4.96 10.94h1.38c.33 0 .65-.13.88-.37l2.56-2.56-3.11-3.11-4.69 3.5a1.25 1.25 0 000 1.77l1.08 1.08a.75.75 0 00.53.22h1.37v-.53zM12 16.5a.75.75 0 000 1.5h5.25a.75.75 0 000-1.5H12z"/>
+              </svg>
+              擦除筆刷
+            </button>
+            <button type="button" class="mode-btn" data-mode="restore" id="modeRestoreBtn" disabled>
+              <svg class="icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M15.98 1.804a1 1 0 00-1.96 0l-.24 1.192a1 1 0 01-.784.785l-1.192.238a1 1 0 000 1.962l1.192.238a1 1 0 01.785.785l.238 1.192a1 1 0 001.962 0l.238-1.192a1 1 0 01.785-.785l1.192-.238a1 1 0 000-1.962l-1.192-.238a1 1 0 01-.785-.785l-.238-1.192zM6.949 5.684a1 1 0 00-1.898 0l-.683 2.051a1 1 0 01-.633.633l-2.051.683a1 1 0 000 1.898l2.051.684a1 1 0 01.633.632l.683 2.051a1 1 0 001.898 0l.683-2.051a1 1 0 01.633-.633l2.051-.683a1 1 0 000-1.898l-2.051-.683a1 1 0 01-.633-.633L6.95 5.684z"/>
+              </svg>
+              保留筆刷
+            </button>
+          </div>
+          <button type="button" id="undoBrushBtn" class="icon-text-btn" disabled title="復原上一筆塗抹">
+            <svg class="icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M7.793 2.232a.75.75 0 01-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 010 10.75H10.75a.75.75 0 010-1.5h2.875a3.875 3.875 0 000-7.75H3.622l4.146 3.957a.75.75 0 01-1.036 1.085l-5.5-5.25a.75.75 0 010-1.085l5.5-5.25a.75.75 0 011.06.025z" clip-rule="evenodd"/>
+            </svg>
+            復原
+          </button>
+        </div>
+
+        <!-- 筆刷微調列（僅於擦除/保留模式顯示） -->
+        <div id="brushBar" class="brush-bar hidden">
+          <div class="brush-bar-row">
+            <label for="brushSizeSlider">筆刷大小：<strong id="brushSizeVal">28</strong> px</label>
+            <input type="range" id="brushSizeSlider" min="6" max="120" step="2" value="28">
+          </div>
+          <div class="brush-bar-row">
+            <label for="brushSoftnessSlider">邊緣柔化：<strong id="brushSoftnessVal">25</strong>%</label>
+            <input type="range" id="brushSoftnessSlider" min="0" max="80" step="5" value="25">
+          </div>
+          <p class="brush-hint" id="brushModeHint">提示：在畫布上直接塗抹即可擦除多餘背景，切換「保留筆刷」可補回誤刪邊緣。</p>
+        </div>
+
+        <!-- 畫布舞台 -->
+        <div class="canvas-stage" id="canvasStage">
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="cardCanvas" width="768" height="768" aria-label="視覺圖卡預覽畫布"></canvas>
+            <div id="brushCursor" class="brush-cursor hidden" aria-hidden="true"></div>
+          </div>
+          <p class="stage-hint" id="stageHint">請於右側輸入文字並上傳照片，即可直接在畫布上拖曳調整位置</p>
+        </div>
+
+        <!-- 預覽區底部快捷按鈕 -->
+        <div class="preview-quick-actions">
+          <button type="button" id="quickDownloadBtn" class="btn btn-primary btn-lg">
+            <svg class="icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"/>
+              <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"/>
+            </svg>
+            下載 JPG 圖卡
+          </button>
+          <button type="button" id="quickAddToA4Btn" class="btn btn-accent btn-lg">
+            <svg class="icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z"/>
+            </svg>
+            加入 A4 拼版清單
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側/下方：步驟式設定面板 -->
+    <section class="controls-column" aria-label="圖卡設定面板">
+      <!-- 步驟 1：尺寸與邊框 -->
+      <div class="control-card">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <h2>尺寸與邊框設定</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">常用圖卡尺寸快選</label>
+          <div class="preset-grid">
+            <button type="button" class="preset-btn active" data-w="6.5" data-h="6.5" data-font="36">
+              <strong>6.5 × 6.5 cm</strong>
+              <span>作息卡（預設）</span>
+            </button>
+            <button type="button" class="preset-btn" data-w="4.0" data-h="4.0" data-font="22">
+              <strong>4.0 × 4.0 cm</strong>
+              <span>溝通本小卡</span>
+            </button>
+            <button type="button" class="preset-btn" data-w="10.0" data-h="10.0" data-font="56">
+              <strong>10.0 × 10.0 cm</strong>
+              <span>環境標示卡</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cardWidthInput" class="field-label">自訂寬度 (cm)</label>
+            <input type="number" id="cardWidthInput" class="text-input" value="6.5" min="2.0" max="20.0" step="0.1">
+          </div>
+          <div class="form-group">
+            <label for="cardHeightInput" class="field-label">自訂高度 (cm)</label>
+            <input type="number" id="cardHeightInput" class="text-input" value="6.5" min="2.0" max="28.0" step="0.1">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="field-label">外框顏色（背景固定純白 #FFFFFF）</label>
+          <div class="color-picker-row">
+            <button type="button" class="swatch-btn active" data-color="#000000" style="--swatch:#000000" title="黑色" aria-label="黑色邊框"></button>
+            <button type="button" class="swatch-btn" data-color="#DC2626" style="--swatch:#DC2626" title="紅色" aria-label="紅色邊框"></button>
+            <button type="button" class="swatch-btn" data-color="#2563EB" style="--swatch:#2563EB" title="藍色" aria-label="藍色邊框"></button>
+            <button type="button" class="swatch-btn" data-color="#16A34A" style="--swatch:#16A34A" title="綠色" aria-label="綠色邊框"></button>
+            <button type="button" class="swatch-btn" data-color="#EAB308" style="--swatch:#EAB308" title="黃色" aria-label="黃色邊框"></button>
+            <label class="custom-color-label" title="自訂外框顏色">
+              <input type="color" id="borderColorInput" value="#000000">
+              <span>自訂</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="slider-label-row">
+            <label for="borderWidthSlider" class="field-label">外框粗細</label>
+            <span class="slider-value"><strong id="borderWidthVal">0.20</strong> cm <small id="borderWidthPx">(24 px)</small></span>
+          </div>
+          <input type="range" id="borderWidthSlider" min="0" max="0.5" step="0.05" value="0.2">
+        </div>
+      </div>
+
+      <!-- 步驟 2：上方文字設定 -->
+      <div class="control-card">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <h2>上方文字設定</h2>
+        </div>
+
+        <div class="form-group">
+          <label for="cardTextInput" class="field-label">圖卡標題文字（置頂水平置中）</label>
+          <input type="text" id="cardTextInput" class="text-input text-input-lg" placeholder="例如：洗手、吃飯、上廁所、休息" maxlength="30" autocomplete="off">
+          <p class="field-hint">字體自動套用無襯線粗體（Noto Sans TC Bold），自動保留上邊框 0.3 cm 護貝安全距。</p>
+        </div>
+
+        <div class="form-group">
+          <div class="slider-label-row">
+            <label for="fontSizeSlider" class="field-label">字體大小</label>
+            <span class="slider-value"><strong id="fontSizeVal">36</strong> pt <small id="fontSizePx">(150 px)</small></span>
+          </div>
+          <input type="range" id="fontSizeSlider" min="10" max="120" step="1" value="36">
+        </div>
+
+        <div class="form-group">
+          <div class="slider-label-row">
+            <label for="textOffsetSlider" class="field-label">文字上下微調</label>
+            <span class="slider-value"><strong id="textOffsetVal">0.00</strong> cm</span>
+          </div>
+          <input type="range" id="textOffsetSlider" min="-0.25" max="1.0" step="0.05" value="0">
+        </div>
+
+        <div class="form-row-inline">
+          <label class="checkbox-label">
+            <input type="checkbox" id="autoFitTextCheck" checked>
+            <span>文字過長時自動微縮以不超出邊框</span>
+          </label>
+          <label class="mini-color-picker" title="文字顏色（預設純黑）">
+            <span>字色</span>
+            <input type="color" id="textColorInput" value="#000000">
+          </label>
+        </div>
+      </div>
+
+      <!-- 步驟 3：照片上傳與去背微調 -->
+      <div class="control-card">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <h2>照片上傳與本機 AI 去背</h2>
+        </div>
+
+        <!-- 拖曳/點擊上傳區 -->
+        <div id="uploadDropzone" class="upload-dropzone" tabindex="0" role="button" aria-label="點擊上傳或拖曳照片至此">
+          <input type="file" id="photoFileInput" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+          <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+          </svg>
+          <div class="upload-text">
+            <strong>點擊選取照片 / 手機拍照，或拖曳圖片至此</strong>
+            <span>支援 JPG、PNG、WEBP・照片僅存在瀏覽器記憶體中</span>
+          </div>
+        </div>
+
+        <!-- 照片操作面板（上傳後啟用） -->
+        <div id="photoControlsPanel" class="photo-controls disabled-area">
+          <!-- AI 去背與還原 -->
+          <div class="bg-remove-section">
+            <div class="bg-remove-actions">
+              <button type="button" id="removeBgBtn" class="btn btn-teal btn-block" disabled>
+                <svg class="icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clip-rule="evenodd"/>
+                </svg>
+                一鍵自動去背（本機 AI）
+              </button>
+              <button type="button" id="restoreOriginalBtn" class="btn btn-outline" disabled>
+                恢復原圖
+              </button>
+              <button type="button" id="clearPhotoBtn" class="btn btn-ghost-danger" disabled title="移除目前照片">
+                移除照片
+              </button>
+            </div>
+
+            <!-- AI 去背進度條 -->
+            <div id="bgProgressBox" class="progress-box hidden" role="status" aria-live="polite">
+              <div class="progress-header">
+                <span id="bgProgressText">正在準備本機 AI 去背模型...</span>
+                <strong id="bgProgressPct">0%</strong>
+              </div>
+              <div class="progress-track">
+                <div id="bgProgressFill" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <p class="progress-subhint">首次執行需下載約 40MB AI 模型至瀏覽器快取，全程不傳送您的照片。</p>
+            </div>
+          </div>
+
+          <!-- 手動筆刷微調快捷說明 -->
+          <div class="manual-brush-box">
+            <div class="manual-brush-header">
+              <span class="field-label">手動筆刷微調（去背後可修飾邊緣）</span>
+            </div>
+            <div class="brush-quick-buttons">
+              <button type="button" class="btn btn-sm btn-outline brush-shortcut" data-mode="erase" disabled>擦除多餘雜物</button>
+              <button type="button" class="btn btn-sm btn-outline brush-shortcut" data-mode="restore" disabled>保留補回邊緣</button>
+              <button type="button" class="btn btn-sm btn-outline brush-shortcut" data-mode="move" disabled>回到移動模式</button>
+            </div>
+          </div>
+
+          <!-- 圖片縮放與位置微調 -->
+          <div class="form-group">
+            <div class="slider-label-row">
+              <label for="photoScaleSlider" class="field-label">圖片縮放比例</label>
+              <span class="slider-value"><strong id="photoScaleVal">100</strong>%</span>
+            </div>
+            <input type="range" id="photoScaleSlider" min="30" max="250" step="1" value="100" disabled>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">圖片位置微調（亦可直接在左側畫布拖曳）</label>
+            <div class="nudge-controls">
+              <div class="dpad" role="group" aria-label="方向微調按鈕">
+                <button type="button" class="dpad-btn dpad-up" data-dx="0" data-dy="-15" disabled aria-label="向上微調">▲</button>
+                <button type="button" class="dpad-btn dpad-left" data-dx="-15" data-dy="0" disabled aria-label="向左微調">◀</button>
+                <button type="button" class="dpad-btn dpad-center" id="resetPhotoPosBtn" disabled title="自動置中於安全區">置中</button>
+                <button type="button" class="dpad-btn dpad-right" data-dx="15" data-dy="0" disabled aria-label="向右微調">▶</button>
+                <button type="button" class="dpad-btn dpad-down" data-dx="0" data-dy="15" disabled aria-label="向下微調">▼</button>
+              </div>
+              <div class="pos-readout">
+                <div>水平偏移：<strong id="photoOffsetXVal">0</strong> px</div>
+                <div>垂直偏移：<strong id="photoOffsetYVal">0</strong> px</div>
+                <button type="button" id="resetPhotoAllBtn" class="btn btn-sm btn-outline" disabled>重設大小與位置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 4：匯出與加入拼版 -->
+      <div class="control-card">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <h2>單張匯出與加入 A4 拼版</h2>
+        </div>
+
+        <div class="export-actions-stack">
+          <button type="button" id="downloadJpgBtn" class="btn btn-primary btn-lg btn-block">
+            <svg class="icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"/>
+              <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"/>
+            </svg>
+            下載單張高解析 JPG 圖卡（300 DPI）
+          </button>
+
+          <div class="add-a4-row">
+            <div class="copies-picker">
+              <label for="initialCopiesInput">份數</label>
+              <input type="number" id="initialCopiesInput" value="1" min="1" max="50">
+            </div>
+            <button type="button" id="addToA4Btn" class="btn btn-accent btn-lg flex-1">
+              <svg class="icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z"/>
+              </svg>
+              加入 A4 拼版清單
+            </button>
+          </div>
+
+          <button type="button" id="newCardBtn" class="btn btn-outline btn-block">
+            清空文字與照片，製作下一張圖卡
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部折疊區：A4 拼版預覽與批次輸出區 -->
+  <section id="a4Section" class="a4-drawer no-print" aria-label="A4 拼版預覽與批次輸出區">
+    <div class="a4-drawer-inner">
+      <button type="button" id="a4ToggleHeader" class="a4-toggle-header" aria-expanded="true" aria-controls="a4Body">
+        <div class="a4-toggle-left">
+          <svg class="chevron-icon" id="a4Chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+          </svg>
+          <div>
+            <h2>A4 拼版預覽與批次輸出區</h2>
+            <p id="a4SummaryText" class="a4-summary-text">尚未加入圖卡・A4 標準尺寸（21.0 × 29.7 cm，300 DPI），6.5×6.5cm 圖卡每頁可排 12 張</p>
+          </div>
+        </div>
+        <div class="a4-toggle-right">
+          <span id="a4CountPill" class="meta-pill pill-accent">共 0 張 / 0 頁 A4</span>
+        </div>
+      </button>
+
+      <div id="a4Body" class="a4-body">
+        <!-- 拼版設定與輸出工具列 -->
+        <div class="a4-toolbar">
+          <div class="a4-settings-group">
+            <label class="inline-setting">
+              <span>裁切間距</span>
+              <input type="number" id="a4GapInput" value="0.3" min="0" max="2.0" step="0.1">
+              <span>cm</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="a4CutLinesCheck" checked>
+              <span>顯示淡灰裁切參考線</span>
+            </label>
+          </div>
+
+          <div class="a4-export-buttons">
+            <button type="button" id="exportA4JpgBtn" class="btn btn-outline" disabled>
+              匯出 A4 拼版 JPG
+            </button>
+            <button type="button" id="exportA4PdfBtn" class="btn btn-primary" disabled>
+              匯出 A4 拼版 PDF（原寸列印）
+            </button>
+            <button type="button" id="printA4Btn" class="btn btn-accent" disabled>
+              直接瀏覽器列印
+            </button>
+            <button type="button" id="clearA4QueueBtn" class="btn btn-ghost-danger" disabled>
+              清空清單
+            </button>
+          </div>
+        </div>
+
+        <!-- 拼版清單 + A4 預覽並排 -->
+        <div class="a4-content-grid">
+          <!-- 左側：已加入圖卡清單 -->
+          <div class="a4-queue-panel">
+            <h3>已加入的圖卡清單</h3>
+            <div id="a4QueueList" class="a4-queue-list">
+              <div class="empty-state">
+                <p>目前清單為空</p>
+                <span>在上方製作完圖卡後，點擊「加入 A4 拼版清單」，即可批次排版列印。</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：A4 頁面即時預覽 -->
+          <div class="a4-preview-panel">
+            <div class="a4-preview-header">
+              <h3>A4 拼版即時預覽</h3>
+              <span class="field-hint">列印時請選擇「實際大小 / 100% 縮放・無邊界或最小邊界」以維持精準公分尺寸</span>
+            </div>
+            <div id="a4PagesContainer" class="a4-pages-container">
+              <div class="empty-a4-sheet">
+                <div class="empty-a4-inner">
+                  <strong>A4 紙張預覽區</strong>
+                  <span>21.0 × 29.7 cm（300 DPI）</span>
+                  <small>6.5 × 6.5 cm 圖卡可自動排入 3 欄 × 4 列 = 12 張</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 專供瀏覽器列印的隱藏容器 -->
+  <div id="printContainer" class="print-only" aria-hidden="true"></div>
+
+  <!-- 浮動提示訊息 Toast -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
+  <!-- jsPDF UMD CDN（用於原寸 A4 PDF 匯出） -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
